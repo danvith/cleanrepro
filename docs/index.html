@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CleanRepro — Zero-LLM, Zero-Flake Playwright QA &amp; RBAC Gate for PRs</title>
+  <meta name="description" content="Deterministic multi-role Playwright crawler that explores every screen and form, re-verifies every bug on a clean session, and generates runnable repro.spec.ts tests." />
+  <meta property="og:title" content="CleanRepro — Zero-LLM, Zero-Flake Playwright QA & RBAC Gate" />
+  <meta property="og:description" content="Crawl every screen under every role, filter flaky alerts on a clean state, and export runnable Playwright repro tests on every PR." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="CleanRepro home">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2L4 5.5V11.8C4 16.9 7.4 20.9 12 22C16.6 20.9 20 16.9 20 11.8V5.5L12 2Z" stroke="currentColor" stroke-width="1.8" />
+          <path d="M8.5 12.2L10.9 14.6L15.8 9.6" stroke="#2563EB" stroke-width="2" stroke-linecap="square" />
+        </svg>
+        <span class="brand-name">CleanRepro</span>
+        <span class="brand-ver">v0.1.0</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#output">Sample output</a>
+        <a href="#workflow">Boundaries</a>
+        <a href="#security">Security</a>
+        <a href="#pricing">Pricing</a>
+        <a href="https://github.com/danvith/cleanrepro" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <div class="header-cta">
+        <a class="btn btn-primary btn-sm" href="#request" data-track="Setup Sprint ($2,000)">Book Setup Sprint</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO (DARK CHAPTER) -->
+    <section id="top" class="chapter chapter-dark hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="mono-kicker">MIT OPEN-SOURCE CLI &amp; GITHUB ACTION · ZERO LLM CALLS</p>
+          <h1>Zero-flake QA &amp; RBAC gate for every Pull Request.</h1>
+          <p class="hero-lead">
+            CleanRepro logs into your staging or preview build as every user role, explores every screen and form,
+            <strong>re-verifies each failure on a fresh clean session</strong>, and writes a runnable Playwright
+            <code>repro.spec.ts</code> for every confirmed bug.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#output">Inspect real output</a>
+            <a class="btn btn-ghost" href="https://github.com/danvith/cleanrepro" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
+          </div>
+          <div class="cmd-strip" aria-label="Quick local demo command">
+            <code id="hero-cmd">git clone https://github.com/danvith/cleanrepro &amp;&amp; cd cleanrepro &amp;&amp; npm i &amp;&amp; node examples/demo-run.mjs</code>
+            <button type="button" class="copy-btn" data-copy="#hero-cmd">Copy</button>
+          </div>
+          <p class="hero-note">
+            Self-contained 25-second local demo against a built-in multi-role SaaS fixture (no API keys, no external services).
+          </p>
+        </div>
+
+        <div class="trace-panel" aria-label="Observed terminal trace from CleanRepro demo run">
+          <div class="trace-bar">
+            <span class="trace-title">demo-run.mjs · acme-saas-demo (Admin, Viewer)</span>
+            <span class="trace-tag">OBSERVED OUTPUT</span>
+          </div>
+          <pre class="trace-body"><code><span class="t-dim">10:42:00</span> <span class="t-err">x</span> viewer /dashboard  Click "New Invoice" -&gt; "Save" <span class="t-err">500 POST /api/invoices</span>
+<span class="t-dim">10:42:01</span> <span class="t-err">x</span> viewer /dashboard  Click "Crash Widget"          <span class="t-err">JS TypeError</span>
+<span class="t-dim">10:42:01</span> <span class="t-err">x</span> viewer /dashboard  Click "Wide Dialog"           <span class="t-warn">overflows 1440x900</span>
+<span class="t-dim">10:42:04</span> <span class="t-err">x</span> admin  /dashboard  Click "Flaky Sync"            <span class="t-err">500 POST /api/flaky-sync</span>
+<span class="t-dim">10:42:06</span> <span class="t-err">x</span> viewer /projects   Click "Delete Project"        <span class="t-warn">403 POST /api/projects/42</span>
+<span class="t-dim">10:42:06</span> <span class="t-err">x</span> admin  /reports    open                          <span class="t-warn">UI rendered "NaN"</span>
+<span class="t-dim">10:42:07</span> re-verifying unique findings on clean sessions...
+<span class="t-dim">10:42:09</span> <span class="t-ok">REPRODUCED</span> 500 POST /api/invoices      <span class="t-dim">-&gt; repro/01-server-5xx.spec.ts</span>
+<span class="t-dim">10:42:10</span> <span class="t-ok">REPRODUCED</span> JS TypeError                <span class="t-dim">-&gt; repro/02-js-error.spec.ts</span>
+<span class="t-dim">10:42:11</span> <span class="t-ok">REPRODUCED</span> Wide Settings Dialog        <span class="t-dim">-&gt; repro/03-popup-layout.spec.ts</span>
+<span class="t-dim">10:42:12</span> <span class="t-amber">FILTERED  </span> 500 POST /api/flaky-sync    <span class="t-dim">(not reproduced cleanly)</span>
+<span class="t-dim">10:42:14</span> <span class="t-ok">REPRODUCED</span> 403 POST /api/projects/:id  <span class="t-dim">-&gt; repro/04-forbidden.spec.ts</span>
+<span class="t-dim">10:42:14</span> <span class="t-ok">REPRODUCED</span> UI rendered "NaN"           <span class="t-dim">-&gt; repro/05-junk-text.spec.ts</span></code></pre>
+          <div class="trace-foot">
+            <span>Verified: <strong>6</strong> (5 repro + 1 spec)</span>
+            <span>Flaky filtered: <strong>1</strong></span>
+            <span>Wall time: <strong>21s</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- METRIC PAUSE (WARM-WHITE CHAPTER) -->
+    <section class="chapter chapter-light metrics-band" aria-label="Verified system properties">
+      <div class="wrap">
+        <div class="metric-grid">
+          <div class="metric-cell">
+            <div class="metric-num">0</div>
+            <div class="metric-label">LLM API calls per run</div>
+            <p class="metric-scope">Pure Node.js + Playwright. Predictable speed, $0 token bill, no prompt drift.</p>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-num">11</div>
+            <div class="metric-label">Objective defect classes</div>
+            <p class="metric-scope">5xx, visible-button 403 RBAC leaks, 4xx on filled forms, JS errors, blank screens, junk text, layout overflow/occlusion, stuck loaders, spec drift.</p>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-num">2×</div>
+            <div class="metric-label">Clean-state replay gate</div>
+            <p class="metric-scope">Every unique root-cause signature is replayed in a brand-new browser context (plus optional DB/stand reset) before failing CI.</p>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-num">1m 31s</div>
+            <div class="metric-label">Verified GitHub Actions CI</div>
+            <p class="metric-scope">Measured on GitHub Actions ubuntu-latest (commit <code>2dc53a4</code>): full install, Chromium, and 3/3 end-to-end tests.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL OUTPUT INSPECTOR (DARK CHAPTER) -->
+    <section id="output" class="chapter chapter-dark">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="mono-kicker">CONCRETE ARTIFACTS · NO MOCKUPS</p>
+          <h2>What lands on your Pull Request.</h2>
+          <p class="section-sub">
+            Every artifact below was generated directly by <code>examples/demo-run.mjs</code> on our built-in two-role fixture app.
+          </p>
+        </div>
+
+        <div class="inspector">
+          <div class="tab-bar" role="tablist" aria-label="CleanRepro output examples">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-pr" id="tab-pr">PR Comment</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-repro" id="tab-repro">Generated repro.spec.ts</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-action" id="tab-action">GitHub Actions YAML</button>
+          </div>
+
+          <div id="panel-pr" class="tab-panel" role="tabpanel" aria-labelledby="tab-pr">
+            <div class="pr-preview">
+              <div class="pr-header">
+                <strong>CleanRepro QA Gate — <span class="badge-fail">FAIL (High severity)</span></strong>
+                <span class="pr-meta">Target: <code>acme-saas-demo</code> · Roles: <code>Admin</code>, <code>Viewer</code> · Verified: <strong>6</strong> · Flaky filtered: <strong>1</strong></span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Severity</th>
+                      <th>Kind</th>
+                      <th>Screen</th>
+                      <th>Role(s)</th>
+                      <th>Detail</th>
+                      <th>Repro</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1</td>
+                      <td><span class="sev sev-high">high</span></td>
+                      <td><code>server-5xx</code></td>
+                      <td><code>/dashboard</code></td>
+                      <td>Viewer, Admin</td>
+                      <td>500 POST /api/invoices</td>
+                      <td><code>01-server-5xx-dashboard.spec.ts</code></td>
+                    </tr>
+                    <tr>
+                      <td>2</td>
+                      <td><span class="sev sev-high">high</span></td>
+                      <td><code>js-error</code></td>
+                      <td><code>/dashboard</code></td>
+                      <td>Viewer, Admin</td>
+                      <td>JS exception: window.nonExistentFn is not a function</td>
+                      <td><code>02-js-error-dashboard.spec.ts</code></td>
+                    </tr>
+                    <tr>
+                      <td>3</td>
+                      <td><span class="sev sev-med">medium</span></td>
+                      <td><code>popup-layout</code></td>
+                      <td><code>/dashboard</code></td>
+                      <td>Viewer, Admin</td>
+                      <td>"Wide Settings Dialog" overflows viewport (1440×900)</td>
+                      <td><code>03-popup-layout-dashboard.spec.ts</code></td>
+                    </tr>
+                    <tr>
+                      <td>4</td>
+                      <td><span class="sev sev-med">medium</span></td>
+                      <td><code>forbidden</code></td>
+                      <td><code>/projects</code></td>
+                      <td>Viewer</td>
+                      <td>403 POST /api/projects/42/delete</td>
+                      <td><code>04-forbidden-projects.spec.ts</code></td>
+                    </tr>
+                    <tr>
+                      <td>5</td>
+                      <td><span class="sev sev-med">medium</span></td>
+                      <td><code>spec</code></td>
+                      <td><code>navigation</code></td>
+                      <td>Viewer</td>
+                      <td>Viewer role can see "Billing Admin" in primary navigation</td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <td>6</td>
+                      <td><span class="sev sev-low">low</span></td>
+                      <td><code>junk-text</code></td>
+                      <td><code>/reports</code></td>
+                      <td>Admin, Viewer</td>
+                      <td>UI rendered "NaN"</td>
+                      <td><code>05-junk-text-reports.spec.ts</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="pr-filtered">Filtered 1 finding(s) that did not reproduce on a clean session (<code>500 POST /api/flaky-sync</code>).</p>
+            </div>
+          </div>
+
+          <div id="panel-repro" class="tab-panel" role="tabpanel" aria-labelledby="tab-repro" hidden>
+            <div class="code-box">
+              <div class="code-head">
+                <span>repro/04-forbidden-projects.spec.ts — fails while the RBAC leak exists, passes once fixed</span>
+                <button type="button" class="copy-btn" data-copy="#code-repro">Copy</button>
+              </div>
+              <pre><code id="code-repro">// Auto-generated by CleanRepro — Signature: forbidden|POST /api/projects/:id/delete|403
+import { test, expect } from '@playwright/test';
+
+const BASE_URL = process.env.CLEANREPRO_BASE_URL ?? 'http://127.0.0.1:3000';
+
+test('[acme-saas-demo] /projects: Click "Delete Project" -&gt; 403 Forbidden', async ({ page }) =&gt; {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const httpErrors: Array&lt;{ status: number; method: string; url: string }&gt; = [];
+  page.on('response', (r) =&gt; {
+    if (r.status() &gt;= 400 &amp;&amp; r.url().startsWith(BASE_URL)) {
+      httpErrors.push({ status: r.status(), method: r.request().method(), url: r.url().replace(BASE_URL, '') });
+    }
+  });
+
+  await page.goto(BASE_URL + '/login');
+  await page.locator('input[name="email"]').first().fill('viewer@example.test');
+  await page.locator('input[name="password"]').first().fill('demo-password');
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForURL(BASE_URL + '/dashboard');
+
+  await page.goto(BASE_URL + '/projects');
+  await page.getByRole('button', { name: 'Delete Project' }).click();
+  await page.waitForLoadState('networkidle').catch(() =&gt; {});
+
+  expect(httpErrors.filter((e) =&gt; e.status === 403)).toEqual([]);
+});</code></pre>
+            </div>
+          </div>
+
+          <div id="panel-action" class="tab-panel" role="tabpanel" aria-labelledby="tab-action" hidden>
+            <div class="code-box">
+              <div class="code-head">
+                <span>.github/workflows/cleanrepro.yml</span>
+                <button type="button" class="copy-btn" data-copy="#code-action">Copy</button>
+              </div>
+              <pre><code id="code-action">name: CleanRepro QA Gate
+on:
+  pull_request:
+
+jobs:
+  cleanrepro:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start ephemeral preview stand
+        run: docker compose -f compose.preview.yml up -d
+      - uses: danvith/cleanrepro@v0.1.0
+        with:
+          config: cleanrepro.config.mjs
+          minutes: '10'
+          fail-on: 'any'
+          post-pr-comment: 'true'</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPERATIONAL BOUNDARIES & WORKFLOW (WARM-WHITE CHAPTER) -->
+    <section id="workflow" class="chapter chapter-light">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="mono-kicker">SYSTEM BOUNDARIES · APPROVALS · RECOVERY</p>
+          <h2>What CleanRepro controls — and where it stops.</h2>
+          <p class="section-sub">
+            Built for engineering teams that want deterministic signal without black-box automation touching production.
+          </p>
+        </div>
+
+        <div class="boundary-list">
+          <details class="boundary-row" open>
+            <summary>
+              <span class="b-index">01</span>
+              <span class="b-title">Multi-role UI &amp; form exploration</span>
+              <span class="b-meta">Read + write inside ephemeral preview only</span>
+            </summary>
+            <div class="b-body">
+              <div><strong>Scope:</strong> Visits reachable internal links per role (deduplicated to 2 instances per URL template), clicks visible controls, and submits open dialogs empty and filled.</div>
+              <div><strong>Guardrails:</strong> Logout actions are skipped via <code>neverPattern</code>; destructive buttons (<code>delete</code>, <code>archive</code>, <code>reset</code>) are deferred to the end of each screen; external origins are never followed.</div>
+              <div><strong>Limitation:</strong> Does not replace handwritten tests for drag-and-drop or multi-step cross-role business workflows.</div>
+            </div>
+          </details>
+
+          <details class="boundary-row">
+            <summary>
+              <span class="b-index">02</span>
+              <span class="b-title">Clean-state verification &amp; flake recovery</span>
+              <span class="b-meta">2-phase replay with optional DB/container reset</span>
+            </summary>
+            <div class="b-body">
+              <div><strong>Verification:</strong> Unique signatures (normalized via <code>apiTemplate</code> so <code>/items/42</code> and <code>/items/99</code> collapse to one root cause) are replayed in a brand-new browser context.</div>
+              <div><strong>Recovery:</strong> Configure <code>resetCommand</code> or run <code>--no-verify</code> → reset your container/DB → <code>--verify &lt;dir&gt;</code>. Any failure that does not reproduce cleanly is moved to <em>Filtered Out</em> and does not fail CI.</div>
+              <div><strong>Time budget:</strong> Remaining time slices across waves so late roles are never starved; verification is capped cleanly if a stand hangs.</div>
+            </div>
+          </details>
+
+          <details class="boundary-row">
+            <summary>
+              <span class="b-index">03</span>
+              <span class="b-title">Human approval &amp; CI merge control</span>
+              <span class="b-meta">Posts 1 PR comment · never pushes code or merges</span>
+            </summary>
+            <div class="b-body">
+              <div><strong>Output:</strong> Upserts a single deduplicated PR comment (by hidden HTML marker), uploads screenshots + <code>repro/*.spec.ts</code> artifacts, and exits with code <code>1</code> only according to your <code>--fail-on</code> policy (<code>any</code> | <code>high</code> | <code>none</code>).</div>
+              <div><strong>Ownership:</strong> Developers decide whether to fix, update the role spec, or commit the generated <code>repro.spec.ts</code> into their permanent suite.</div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECURITY (DARK CHAPTER) -->
+    <section id="security" class="chapter chapter-dark">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="mono-kicker">SECURITY &amp; DATA HANDLING</p>
+          <h2>No third-party AI APIs. No production credentials.</h2>
+        </div>
+
+        <div class="security-grid">
+          <div class="sec-item">
+            <h3>Zero data leaves your runner</h3>
+            <p>Because CleanRepro makes zero LLM calls, your DOM, staging database contents, and API responses are never sent to external model providers.</p>
+          </div>
+          <div class="sec-item">
+            <h3>Auditable in 10 minutes</h3>
+            <p>MIT-licensed JavaScript with only Playwright as a runtime dependency. Inspect every line in <code>src/crawler.mjs</code> before adding it to CI.</p>
+          </div>
+          <div class="sec-item">
+            <h3>Ephemeral stands only</h3>
+            <p>Designed strictly for PR previews and disposable Docker stands with test seed accounts and outbound mail/webhooks disabled.</p>
+          </div>
+          <div class="sec-item">
+            <h3>Minimal GitHub permissions</h3>
+            <p>Only needs <code>pull-requests: write</code> if you enable PR commenting. Never writes to branches, tags, or repository settings.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING (WARM-WHITE CHAPTER) -->
+    <section id="pricing" class="chapter chapter-light">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="mono-kicker">OPEN-CORE PRICING</p>
+          <h2>Free open-source core. Pay only to save engineering days.</h2>
+          <p class="section-sub">
+            Run the MIT CLI forever for free, or hire us to wire your ephemeral CI gate in 5 days and join early access for CleanRepro Cloud.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          <article class="tier">
+            <div class="tier-head">
+              <span class="tier-tag">LIVE NOW · MIT</span>
+              <h3>Open-Source CLI &amp; Action</h3>
+              <div class="tier-price">$0 <span>forever</span></div>
+            </div>
+            <ul class="tier-list">
+              <li>Full deterministic multi-role crawler</li>
+              <li>Clean-state verification &amp; flake filtering</li>
+              <li>Playwright <code>repro/*.spec.ts</code> generation</li>
+              <li>GitHub Action &amp; deduplicated PR comment</li>
+              <li>Runs on your own CI runners</li>
+            </ul>
+            <a class="btn btn-outline btn-full" href="https://github.com/danvith/cleanrepro" target="_blank" rel="noopener noreferrer">Install from GitHub</a>
+          </article>
+
+          <article class="tier tier-featured">
+            <div class="tier-head">
+              <span class="tier-tag tier-tag-accent">AVAILABLE NOW · 5 BUSINESS DAYS</span>
+              <h3>CI Gate Setup Sprint</h3>
+              <div class="tier-price">$2,000 <span>one-time</span></div>
+            </div>
+            <ul class="tier-list">
+              <li>We wire your ephemeral preview / Docker stand &amp; DB reset hook</li>
+              <li>Configure 3–5 user roles &amp; RBAC navigation spec</li>
+              <li>Integrate into GitHub Actions with PR gate &amp; artifacts</li>
+              <li>Deliver your first full verified bug report + runnable <code>repro.spec.ts</code> suite</li>
+              <li>30 days of tuning &amp; Slack/email handoff</li>
+            </ul>
+            <a class="btn btn-primary btn-full" href="#request" data-track="Setup Sprint ($2,000)">Request Setup Sprint</a>
+          </article>
+
+          <article class="tier">
+            <div class="tier-head">
+              <span class="tier-tag">EARLY ACCESS WAITLIST</span>
+              <h3>CleanRepro Cloud</h3>
+              <div class="tier-price">$149 <span>/ month</span></div>
+            </div>
+            <ul class="tier-list">
+              <li><strong>Cross-PR baseline deduplication</strong> — alert only on <em>new</em> regressions introduced by the PR</li>
+              <li>Inline screenshots &amp; traces hosted 90 days inside PR comments</li>
+              <li>Hosted parallel Playwright runners (zero CI minute burn)</li>
+              <li>1-click Linear, Jira &amp; Slack sync</li>
+              <li>Self-hosted VPC Enterprise ($1,500/mo) available on request</li>
+            </ul>
+            <a class="btn btn-outline btn-full" href="#request" data-track="CleanRepro Cloud ($149/mo)">Join Cloud Waitlist</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUALIFIED HANDOFF FORM (DARK CHAPTER) -->
+    <section id="request" class="chapter chapter-dark">
+      <div class="wrap request-grid">
+        <div class="request-info">
+          <p class="mono-kicker">QUALIFIED HANDOFF</p>
+          <h2>Start with a free 24-hour staging sweep — or book a Setup Sprint.</h2>
+          <p class="section-sub">
+            Best fit: B2B SaaS teams (5–50 engineers) with ≥2 user roles, CRUD forms, and a staging or PR preview URL.
+          </p>
+          <ul class="qual-list">
+            <li><strong>What happens next:</strong> submitting prepares a structured GitHub Discussion or copyable brief — zero hidden tracking scripts.</li>
+            <li><strong>Response time:</strong> within 1 business day directly from the maintainer.</li>
+            <li><strong>Billing &amp; tax:</strong> handled via Polar.sh / invoice (US sales tax &amp; global VAT compliant).</li>
+          </ul>
+        </div>
+
+        <form id="handoff-form" class="handoff-form" novalidate>
+          <label>
+            <span>Track</span>
+            <select name="track" id="f-track" required>
+              <option value="Free 24h Staging Sweep">Free 24-hour staging sweep (try before buying)</option>
+              <option value="Setup Sprint ($2,000)">CI Gate Setup Sprint — $2,000 one-time</option>
+              <option value="CleanRepro Cloud ($149/mo)">CleanRepro Cloud Early Access — $149/mo</option>
+              <option value="Enterprise VPC ($1,500/mo)">Self-Hosted VPC Enterprise — $1,500/mo</option>
+            </select>
+          </label>
+          <label>
+            <span>Work email</span>
+            <input name="email" id="f-email" type="email" placeholder="cto@company.com" required />
+          </label>
+          <label>
+            <span>App stack &amp; preview environment</span>
+            <input name="stack" id="f-stack" type="text" placeholder="e.g. Next.js + Postgres on Vercel Preview / Docker" required />
+          </label>
+          <label>
+            <span>Number of user roles (e.g. Admin, Member, Viewer)</span>
+            <input name="roles" id="f-roles" type="text" placeholder="e.g. 4 roles, RBAC on billing &amp; projects" required />
+          </label>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Generate Request Brief</button>
+            <a class="btn btn-ghost" href="https://github.com/danvith/cleanrepro/issues/new" target="_blank" rel="noopener noreferrer">Open GitHub Issue</a>
+          </div>
+          <div id="form-result" class="form-result" hidden>
+            <p class="result-title">Request brief ready:</p>
+            <pre><code id="brief-output"></code></pre>
+            <div class="result-actions">
+              <button type="button" class="copy-btn" data-copy="#brief-output">Copy brief</button>
+              <a id="gh-prefill-link" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer">Submit via GitHub</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- FAQ (WARM-WHITE CHAPTER) -->
+    <section class="chapter chapter-light faq-band">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="mono-kicker">FAQ</p>
+          <h2>Common engineering &amp; procurement questions.</h2>
+        </div>
+        <div class="boundary-list">
+          <details class="boundary-row">
+            <summary><span class="b-title">Why zero-LLM instead of an AI browser agent?</span></summary>
+            <div class="b-body">LLM browser agents cost dollars per PR, take minutes per screen, and invent different paths each run. CleanRepro uses deterministic DOM traversal + objective HTTP/JS/layout assertions + clean-session replay, finishing in seconds with zero token cost and zero hallucinations.</div>
+          </details>
+          <details class="boundary-row">
+            <summary><span class="b-title">What happens when CleanRepro clicks a delete button?</span></summary>
+            <div class="b-body">CleanRepro is built strictly for ephemeral PR previews or disposable Docker stands. Destructive actions are sorted last per screen, logout controls are skipped, and clean-state verification replays bugs after your <code>resetCommand</code> restores fresh seed data.</div>
+          </details>
+          <details class="boundary-row">
+            <summary><span class="b-title">Can we keep the generated Playwright tests permanently?</span></summary>
+            <div class="b-body">Yes. Every <code>repro/*.spec.ts</code> file is standard TypeScript using <code>@playwright/test</code> with no proprietary runtime lock-in. You can commit it directly into your repository as a permanent regression test.</div>
+          </details>
+          <details class="boundary-row">
+            <summary><span class="b-title">How does licensing work for Cloud / Enterprise?</span></summary>
+            <div class="b-body">The open-source CLI and GitHub Action remain MIT-licensed forever. Paid tiers (Setup Sprint, CleanRepro Cloud cross-PR deduplication, and self-hosted VPC Enterprise) are billed via Polar.sh (Merchant of Record handling US sales tax and global VAT) or direct invoice.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© 2026 CleanRepro · MIT License</span>
+      <div class="footer-links">
+        <a href="https://github.com/danvith/cleanrepro" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/danvith/cleanrepro/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">Releases (v0.1.0)</a>
+        <a href="https://github.com/danvith/cleanrepro/blob/main/examples/sample-output/pr-comment.md" target="_blank" rel="noopener noreferrer">Sample Report</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -5,6 +5,8 @@
 
 **Zero-LLM, zero-flake exploratory QA & RBAC gate for web apps.**
 
+Website & Pricing: [danvith.github.io/cleanrepro](https://danvith.github.io/cleanrepro/)
+
 CleanRepro crawls every screen of your staging or PR preview environment under **every user role**, clicks every visible button, tab, and form (empty and filled), **re-verifies every unique bug on a fresh clean session**, and exports a ready-to-run Playwright `repro.spec.ts` test for every confirmed failure.
 
 No prompt engineering. No LLM token bill. No flaky alert fatigue.
