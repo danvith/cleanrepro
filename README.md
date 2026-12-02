@@ -29,7 +29,7 @@ Every unique root-cause signature found during exploration is **replayed from sc
 Run CleanRepro against a built-in multi-role SaaS demo app with 6 planted bugs (including a one-shot flaky 500 that CleanRepro automatically filters out):
 
 ```bash
-git clone https://github.com/your-org/cleanrepro
+git clone https://github.com/danvith/cleanrepro
 cd cleanrepro
 npm install && npx playwright install chromium
 node examples/demo-run.mjs
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Start preview server
         run: docker compose -f compose.preview.yml up -d
-      - uses: your-org/cleanrepro@v0.1.0
+      - uses: danvith/cleanrepro@v0.1.0
         with:
           config: cleanrepro.config.mjs
           minutes: '10'
