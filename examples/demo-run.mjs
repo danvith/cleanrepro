@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Self-contained 30-second CleanRepro demo.
- * Starts a local multi-role SaaS app with 6 planted bugs (including 1 flaky one-shot bug),
+ * Starts a local multi-role SaaS app with 7 planted defects (6 deterministic bugs + 1 flaky one-shot 500),
  * runs CleanRepro crawl + clean-state verification, and writes report.md, pr-comment.md,
  * screenshots, and runnable Playwright repro/*.spec.ts files.
  */

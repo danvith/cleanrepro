@@ -1,5 +1,5 @@
 name: 'CleanRepro QA & RBAC Gate'
-description: 'Zero-LLM, zero-flake exploratory Playwright QA crawler. Verifies every bug on a clean session and generates repro.spec.ts tests.'
+description: 'Zero-LLM, zero-flake Playwright QA & RBAC crawler. Re-verifies every bug cleanly and generates repro.spec.ts.'
 branding:
   icon: 'shield'
   color: 'blue'

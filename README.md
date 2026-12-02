@@ -1,5 +1,8 @@
 # CleanRepro
 
+[![CI](https://github.com/danvith/cleanrepro/actions/workflows/ci.yml/badge.svg)](https://github.com/danvith/cleanrepro/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Zero-LLM, zero-flake exploratory QA & RBAC gate for web apps.**
 
 CleanRepro crawls every screen of your staging or PR preview environment under **every user role**, clicks every visible button, tab, and form (empty and filled), **re-verifies every unique bug on a fresh clean session**, and exports a ready-to-run Playwright `repro.spec.ts` test for every confirmed failure.
@@ -26,7 +29,7 @@ Every unique root-cause signature found during exploration is **replayed from sc
 
 ## Try the 30-Second Local Demo
 
-Run CleanRepro against a built-in multi-role SaaS demo app with 6 planted bugs (including a one-shot flaky 500 that CleanRepro automatically filters out):
+Run CleanRepro against a built-in multi-role SaaS demo app with 7 planted defects (6 deterministic bugs + 1 one-shot flaky 500 that CleanRepro automatically filters out):
 
 ```bash
 git clone https://github.com/danvith/cleanrepro
