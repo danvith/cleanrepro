@@ -41,9 +41,10 @@ node examples/demo-run.mjs
 ```
 
 See real generated output:
+- Real-world OSS case study (**Directus v12.7.0**, 121 actions, 0 false positives, 1 reproduced 403 RBAC modal + screenshot): [examples/case-studies/directus-12.7.0/](examples/case-studies/directus-12.7.0/README.md)
 - Sample PR comment: [examples/sample-output/pr-comment.md](examples/sample-output/pr-comment.md)
 - Sample generated Playwright repro test: [examples/sample-output/04-forbidden-projects.spec.ts](examples/sample-output/04-forbidden-projects.spec.ts)
-- Starter configs for open-source B2B apps (Plane, Cal.com, Langfuse): `examples/oss-targets/`
+- Starter configs for open-source B2B apps (Directus, Plane, Cal.com, Langfuse): `examples/oss-targets/`
 
 ## Quickstart
 

@@ -38,17 +38,17 @@ async function defaultLogin(page, user, config) {
   const submitSel = auth.submitSelector ?? 'button[type="submit"], input[type="submit"]';
 
   if (user.username !== undefined) {
-    await page.locator(userSel).first().fill(String(user.username));
+    await page.locator(userSel).first().fill(String(user.username), { timeout: 20_000 });
   }
   if (user.password !== undefined) {
-    await page.locator(passSel).first().fill(String(user.password));
+    await page.locator(passSel).first().fill(String(user.password), { timeout: 20_000 });
   }
-  await page.locator(submitSel).first().click();
+  await page.locator(submitSel).first().click({ timeout: 20_000 });
 
   if (auth.waitForUrl) {
-    await page.waitForURL(auth.waitForUrl, { timeout: 15_000 });
+    await page.waitForURL(auth.waitForUrl, { timeout: 25_000 });
   } else {
-    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+    await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   }
 }
 
