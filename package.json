@@ -1,0 +1,41 @@
+{
+  "name": "cleanrepro",
+  "version": "0.1.0",
+  "description": "Zero-LLM, zero-flake exploratory QA & RBAC gate for web apps. Crawls every screen under every role, re-verifies every bug on a clean state, and generates runnable Playwright repro tests.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "playwright",
+    "qa",
+    "testing",
+    "e2e",
+    "exploratory-testing",
+    "rbac",
+    "zero-flake",
+    "github-action",
+    "ci"
+  ],
+  "bin": {
+    "cleanrepro": "./bin/cleanrepro.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "action.yml",
+    "cleanrepro.config.example.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

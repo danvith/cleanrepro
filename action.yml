@@ -1,0 +1,95 @@
+name: 'CleanRepro QA & RBAC Gate'
+description: 'Zero-LLM, zero-flake exploratory Playwright QA crawler. Verifies every bug on a clean session and generates repro.spec.ts tests.'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  config:
+    description: 'Path to cleanrepro.config.mjs or .json'
+    required: false
+    default: 'cleanrepro.config.mjs'
+  minutes:
+    description: 'Crawl budget in minutes'
+    required: false
+    default: '10'
+  parallel:
+    description: 'Parallel role workers'
+    required: false
+    default: '2'
+  per-page:
+    description: 'Max actions per screen template'
+    required: false
+    default: '30'
+  fail-on:
+    description: 'Fail the workflow on verified bugs: any | high | none'
+    required: false
+    default: 'any'
+  post-pr-comment:
+    description: 'Post or update a deduplicated summary comment on the Pull Request'
+    required: false
+    default: 'true'
+  github-token:
+    description: 'GitHub token for PR comments'
+    required: false
+    default: ${{ github.token }}
+  license-key:
+    description: 'Optional CleanRepro Pro/Team license key (Polar.sh)'
+    required: false
+    default: ''
+
+outputs:
+  report-dir:
+    description: 'Directory containing report.md, pr-comment.md, screenshots, and repro/*.spec.ts'
+    value: ${{ steps.run.outputs.report_dir }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install Playwright Chromium
+      shell: bash
+      run: |
+        cd "${{ github.action_path }}"
+        if [ -f package-lock.json ]; then
+          npm ci --omit=dev
+        else
+          npm install --omit=dev
+        fi
+        npx playwright install --with-deps chromium
+
+    - name: Run CleanRepro
+      id: run
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        GITHUB_REPOSITORY: ${{ github.repository }}
+        GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
+        CLEANREPRO_LICENSE_KEY: ${{ inputs.license-key }}
+      run: |
+        OUT_DIR="${{ github.workspace }}/.cleanrepro/run"
+        echo "report_dir=$OUT_DIR" >> "$GITHUB_OUTPUT"
+        EXTRA_FLAGS=""
+        if [ "${{ inputs.post-pr-comment }}" = "true" ] && [ -n "${GITHUB_PR_NUMBER:-}" ]; then
+          EXTRA_FLAGS="--post-pr-comment"
+        fi
+        node "${{ github.action_path }}/bin/cleanrepro.mjs" \
+          --config "${{ inputs.config }}" \
+          --minutes "${{ inputs.minutes }}" \
+          --parallel "${{ inputs.parallel }}" \
+          --per-page "${{ inputs.per-page }}" \
+          --out "$OUT_DIR" \
+          --fail-on "${{ inputs.fail-on }}" \
+          $EXTRA_FLAGS
+
+    - name: Upload CleanRepro artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: cleanrepro-report
+        path: ${{ github.workspace }}/.cleanrepro/run
+        retention-days: 14
