@@ -95,7 +95,7 @@ function buildAssertionBlock(f, config) {
       return `  expect(jsErrors, 'Expected no uncaught browser/console errors').toEqual([]);`;
     case 'blank-screen':
       return [
-        `  const textLen = await page.evaluate(() => ((document.querySelector('#root, main, body') as HTMLElement | null)?.innerText?.trim().length ?? 0));`,
+        `  const textLen = await page.evaluate(() => (document.body?.innerText?.trim().length ?? 0));`,
         `  expect(textLen, 'Screen should not be blank').toBeGreaterThanOrEqual(5);`,
       ].join('\n');
     case 'junk-text':

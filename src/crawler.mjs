@@ -69,7 +69,7 @@ function takeSnapshot({ loadingSource, loadingFlags }) {
   const loadingRe = new RegExp(loadingSource, loadingFlags);
   return {
     url: location.pathname + location.search,
-    blank: (document.querySelector('#root, main, body')?.innerText.trim().length ?? 0) < 5,
+    blank: (document.body?.innerText.trim().length ?? 0) < 5,
     junk,
     toasts: [...document.querySelectorAll('.toast-error, [role=alert]')]
       .map((t) => t.innerText.trim())
@@ -99,9 +99,17 @@ function checkFloating() {
   const labelOf = (el) =>
     (el.getAttribute('aria-label') || el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 40);
 
+  const hasClippingParent = (el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (/(auto|scroll|hidden|clip)/.test(`${s.overflowX} ${s.overflowY}`)) return true;
+    }
+    return false;
+  };
+
   const els = [
     ...new Set(document.querySelectorAll('[role=menu], [role=listbox], [role=dialog], dialog[open], :popover-open')),
-  ].filter(visible);
+  ].filter((el) => visible(el) && !hasClippingParent(el));
 
   for (const el of els) {
     const r = el.getBoundingClientRect();
@@ -360,7 +368,15 @@ export async function runCleanRepro(config, options = {}) {
         }
       }
 
-      const s = await page.evaluate(takeSnapshot, snapArg);
+      let s = await page.evaluate(takeSnapshot, snapArg);
+      if (s.blank) {
+        // Give heavy SPAs (Nuxt/Next.js/Vue) a brief hydration window before flagging a blank screen.
+        await page
+          .waitForFunction(() => (document.body?.innerText.trim().length ?? 0) >= 5, null, { timeout: 4000 })
+          .catch(() => {});
+        await settle(page, 2000);
+        s = await page.evaluate(takeSnapshot, snapArg);
+      }
       if (config.ignoreToastPattern) {
         s.toasts = s.toasts.filter((t) => !config.ignoreToastPattern.test(t));
       }
