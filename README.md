@@ -85,7 +85,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Start preview server
         run: docker compose -f compose.preview.yml up -d
-      - uses: danvith/cleanrepro@v0.1.0
+      - uses: danvith/cleanrepro@v0.1.1
         with:
           config: cleanrepro.config.mjs
           minutes: '10'
