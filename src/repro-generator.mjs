@@ -109,8 +109,8 @@ function buildAssertionBlock(f, config) {
       ].join('\n');
     case 'error-toast':
       return [
-        `  const toasts = await page.locator('.toast-error, [role=alert]').allInnerTexts();`,
-        `  expect(toasts.filter(Boolean), 'Expected no error toasts').toEqual([]);`,
+        `  const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast-error, [role=alert]')].filter((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 4 && r.height > 4 && s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0.05; }).map((el) => (el as HTMLElement).innerText.trim()).filter(Boolean));`,
+        `  expect(toasts, 'Expected no error toasts').toEqual([]);`,
       ].join('\n');
     case 'popup-layout':
       return [

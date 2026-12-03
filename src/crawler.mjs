@@ -67,11 +67,17 @@ function takeSnapshot({ loadingSource, loadingFlags }) {
     new RegExp(`(^|[^\\p{L}])${w.replace(/[[\]]/g, '\\$&')}([^\\p{L}]|$)`, 'u').test(body)
   );
   const loadingRe = new RegExp(loadingSource, loadingFlags);
+  const isVisibleEl = (el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return r.width > 4 && r.height > 4 && s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0.05;
+  };
   return {
     url: location.pathname + location.search,
     blank: (document.body?.innerText.trim().length ?? 0) < 5,
     junk,
     toasts: [...document.querySelectorAll('.toast-error, [role=alert]')]
+      .filter(isVisibleEl)
       .map((t) => t.innerText.trim())
       .filter(Boolean),
     loading: loadingRe.test(body) || !!document.querySelector('[aria-busy=true]'),
@@ -461,6 +467,7 @@ export async function runCleanRepro(config, options = {}) {
       timezoneId: config.timezone,
       ignoreHTTPSErrors: true,
       acceptDownloads: true,
+      permissions: ['clipboard-read', 'clipboard-write'],
     };
     if (user.storageState) ctxOpts.storageState = user.storageState;
     const ctx = await browser.newContext(ctxOpts);

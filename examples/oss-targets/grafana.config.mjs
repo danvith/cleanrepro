@@ -11,6 +11,26 @@ export default {
     submitSelector: 'button[type="submit"]',
     waitForUrl: (url) => !url.pathname.includes('/login'),
   },
+  async login(page, user) {
+    const base = (process.env.GRAFANA_URL || 'http://127.0.0.1:13000').replace(/\/+$/, '');
+    await page.goto(`${base}/login`, { waitUntil: 'networkidle', timeout: 25_000 }).catch(() => {});
+    await page.locator('input[name="user"]').first().fill(user.username, { timeout: 20_000 });
+    await page.locator('input[name="password"]').first().fill(user.password, { timeout: 20_000 });
+    await page.locator('button[type="submit"]').first().click({ timeout: 20_000 });
+    await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30_000 });
+    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+    // Wait briefly for the one-time "Grafana Assistant is now available to OSS users" splash modal and dismiss it so it persists in user-storage.
+    const splashHeading = page.getByText(/Grafana Assistant is now available/i).first();
+    if (await splashHeading.waitFor({ state: 'visible', timeout: 3500 }).then(() => true).catch(() => false)) {
+      const closeBtn = page.locator('[role="dialog"] button[aria-label*="Close" i], [aria-modal="true"] button[aria-label*="Close" i]').first();
+      if (await closeBtn.isVisible().catch(() => false)) {
+        await closeBtn.click().catch(() => {});
+      } else {
+        await page.keyboard.press('Escape').catch(() => {});
+      }
+      await splashHeading.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {});
+    }
+  },
   roles: [
     {
       login: 'admin',
@@ -44,8 +64,8 @@ export default {
     (/\/apis\/userstorage\.grafana\.app\//.test(url) ||
       /\/api\/plugins\/grafana-(irm|oncall)-app\/settings/.test(url) ||
       /\/api\/v1\/ngalert\/admin_config/.test(url)),
-  // Grafana renders empty search states inside [role=alert].
-  ignoreToastPattern: /no results found for your query/i,
+  // Grafana renders empty search states and custom date-picker validation inside [role=alert].
+  ignoreToastPattern: /no results found for your query|please enter a past date/i,
   sessionExpiredPattern: /\/login(\?|$)/i,
   skipPathPattern: /\/(login|logout|signup)/i,
   skipActionPattern: /^(sign out|log out|delete user|delete organization)$/i,

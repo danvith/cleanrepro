@@ -84,8 +84,8 @@ test("[grafana-local] /alerting/new/alerting: open screen -> Uncaught browser ex
   page.on('dialog', (d) => d.accept().catch(() => {}));
 
   await page.goto(BASE_URL + "/login");
-  await page.locator("input[name=\"user\"]").first().fill("admin");
-  await page.locator("input[name=\"password\"]").first().fill("AdminPassword123!");
+  await page.locator("input[name=\"user\"]").first().fill("editor");
+  await page.locator("input[name=\"password\"]").first().fill("EditorPassword123!");
   await page.locator("button[type=\"submit\"]").first().click();
   await page.waitForURL((url) => !url.pathname.includes('/login'));
   await page.goto(BASE_URL + "/alerting/new/alerting");
