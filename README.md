@@ -41,11 +41,12 @@ node examples/demo-run.mjs
 ```
 
 See real generated output:
-- Real-world OSS case study #1 (**Directus v12.7.0**, 121 actions, 0 false positives, 1 reproduced 403 RBAC modal + screenshot): [examples/case-studies/directus-12.7.0/](examples/case-studies/directus-12.7.0/README.md)
-- Real-world OSS case study #2 (**NocoDB v2026.11.0 CE**, 20 actions, 0 false positives, 2 reproduced `ERR_WORKSPACE_NOT_FOUND` 404 API bugs): [examples/case-studies/nocodb-2026.11.0/](examples/case-studies/nocodb-2026.11.0/README.md)
+- Real-world OSS case study #1 (**Directus v12.7.0**, Vue 3, 2 roles, 121 actions, 0 false positives, 1 reproduced 403 RBAC modal + screenshot): [examples/case-studies/directus-12.7.0/](examples/case-studies/directus-12.7.0/README.md)
+- Real-world OSS case study #2 (**NocoDB v2026.11.0 CE**, Nuxt, 2 roles, 20 actions, 0 false positives, 2 reproduced `ERR_WORKSPACE_NOT_FOUND` 404 API bugs): [examples/case-studies/nocodb-2026.11.0/](examples/case-studies/nocodb-2026.11.0/README.md)
+- Real-world OSS case study #3 (**Grafana OSS v13.0.2**, React, 3 roles, 29 actions, 2 layout flakes filtered automatically, 6 first-party sidebar routes returning HTTP 404 on reload + Traces Drilldown & Alerting runtime errors): [examples/case-studies/grafana-13.0.2/](examples/case-studies/grafana-13.0.2/README.md)
 - Sample PR comment: [examples/sample-output/pr-comment.md](examples/sample-output/pr-comment.md)
 - Sample generated Playwright repro test: [examples/sample-output/04-forbidden-projects.spec.ts](examples/sample-output/04-forbidden-projects.spec.ts)
-- Starter configs for open-source B2B apps (Directus, NocoDB, Plane, Cal.com, Langfuse): `examples/oss-targets/`
+- Starter configs for open-source B2B apps (Directus, NocoDB, Grafana, Plane, Cal.com, Langfuse): `examples/oss-targets/`
 
 ## Quickstart
 
