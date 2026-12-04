@@ -21,7 +21,7 @@
           <path d="M8.5 12.2L10.9 14.6L15.8 9.6" stroke="#2563EB" stroke-width="2" stroke-linecap="square" />
         </svg>
         <span class="brand-name">CleanRepro</span>
-        <span class="brand-ver">v0.1.1</span>
+        <span class="brand-ver">v0.1.2</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="#case-studies">Case studies</a>
@@ -402,7 +402,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Start ephemeral preview stand
         run: docker compose -f compose.preview.yml up -d
-      - uses: danvith/cleanrepro@v0.1.1
+      - uses: danvith/cleanrepro@v0.1.2
         with:
           config: cleanrepro.config.mjs
           minutes: '10'
@@ -597,7 +597,7 @@ jobs:
       <div class="footer-links">
         <a href="https://github.com/danvith/cleanrepro" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/danvith/cleanrepro/tree/main/examples/case-studies" target="_blank" rel="noopener noreferrer">OSS Case Studies</a>
-        <a href="https://github.com/danvith/cleanrepro/releases/tag/v0.1.1" target="_blank" rel="noopener noreferrer">Releases (v0.1.1)</a>
+        <a href="https://github.com/danvith/cleanrepro/releases/tag/v0.1.2" target="_blank" rel="noopener noreferrer">Releases (v0.1.2)</a>
         <a href="https://github.com/danvith/cleanrepro/blob/main/examples/sample-output/pr-comment.md" target="_blank" rel="noopener noreferrer">Sample Report</a>
       </div>
     </div>

@@ -1,6 +1,6 @@
 {
   "name": "cleanrepro",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Zero-LLM, zero-flake exploratory QA & RBAC gate for web apps. Crawls every screen under every role, re-verifies every bug on a clean state, and generates runnable Playwright repro tests.",
   "type": "module",
   "license": "MIT",
