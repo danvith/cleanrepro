@@ -24,9 +24,9 @@
         <span class="brand-ver">v0.1.1</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
+        <a href="#case-studies">Case studies</a>
         <a href="#output">Sample output</a>
         <a href="#workflow">Boundaries</a>
-        <a href="#security">Security</a>
         <a href="#pricing">Pricing</a>
         <a href="https://github.com/danvith/cleanrepro" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -49,7 +49,7 @@
             <code>repro.spec.ts</code> for every confirmed bug.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#output">Inspect real output</a>
+            <a class="btn btn-primary" href="#case-studies">View OSS case studies</a>
             <a class="btn btn-ghost" href="https://github.com/danvith/cleanrepro" target="_blank" rel="noopener noreferrer">View source on GitHub</a>
           </div>
           <div class="cmd-strip" aria-label="Quick local demo command">
@@ -112,6 +112,139 @@
             <div class="metric-label">Verified GitHub Actions CI</div>
             <p class="metric-scope">Measured on GitHub Actions ubuntu-latest (commit <code>2dc53a4</code>): full install, Chromium, and 3/3 end-to-end tests.</p>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL-WORLD OSS CASE STUDIES (DARK CHAPTER) -->
+    <section id="case-studies" class="chapter chapter-dark">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="mono-kicker">VERIFIED ON STOCK OPEN-SOURCE DOCKER IMAGES · 0 LLM CALLS</p>
+          <h2>Three real-world OSS sweeps across Vue 3, Nuxt, and React.</h2>
+          <p class="section-sub">
+            Every finding below was reproduced on a fresh clean session against unmodified upstream Docker containers on December 3, 2026 — with raw reports, PR comments, and generated Playwright <code>.spec.ts</code> files checked into GitHub.
+          </p>
+        </div>
+
+        <div class="case-grid">
+          <article class="case-card">
+            <div class="case-meta">VUE 3 · 2 ROLES · 121 ACTIONS · 0 FALSE POSITIVES</div>
+            <h3>Directus <code>v12.7.0</code></h3>
+            <p class="case-summary">
+              Non-admin <code>Editor</code> with <code>directus_files:read</code> (without <code>directus_folders:read</code>) opens the visible <strong>File Library</strong> and hits a blocking <code>403 Forbidden</code> modal.
+            </p>
+            <pre class="case-snippet"><code>403 GET /folders?filter[type][_eq]=files
+[FORBIDDEN] You don't have permission to access collection "directus_folders"</code></pre>
+            <div class="case-stats">
+              <span>Verified: <strong>1 RBAC UX bug</strong></span>
+              <span>Collapsed from: <strong>3 hits</strong></span>
+            </div>
+            <div class="case-links">
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/directus-12.7.0/README.md" target="_blank" rel="noopener noreferrer">Case study</a>
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/directus-12.7.0/forbidden-modal.png" target="_blank" rel="noopener noreferrer">Screenshot</a>
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/directus-12.7.0/pr-comment.md" target="_blank" rel="noopener noreferrer">PR comment</a>
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/directus-12.7.0/01-forbidden-admin-files.spec.ts" target="_blank" rel="noopener noreferrer">repro.spec.ts</a>
+            </div>
+          </article>
+
+          <article class="case-card">
+            <div class="case-meta">NUXT · 2 ROLES · 20 ACTIONS · 0 FALSE POSITIVES</div>
+            <h3>NocoDB <code>v2026.11.0</code> CE</h3>
+            <p class="case-summary">
+              In Community Edition, table routes start with <code>/nc/&lt;baseId&gt;</code>. The frontend sends literal <code>nc</code> as a workspace ID across both <code>Super Admin</code> and <code>Viewer</code>.
+            </p>
+            <pre class="case-snippet"><code>404 GET /api/v1/auth/user/me?workspace_id=nc
+404 GET /api/v2/meta/workspaces/nc/integrations
+{"error":"ERR_WORKSPACE_NOT_FOUND"}</code></pre>
+            <div class="case-stats">
+              <span>Verified: <strong>2 API 404 bugs</strong></span>
+              <span>Collapsed from: <strong>8 hits</strong></span>
+            </div>
+            <div class="case-links">
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/nocodb-2026.11.0/README.md" target="_blank" rel="noopener noreferrer">Case study</a>
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/nocodb-2026.11.0/pr-comment.md" target="_blank" rel="noopener noreferrer">PR comment</a>
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/nocodb-2026.11.0/01-http-4xx-nc-phpdnuyzjgfz9t4-mz5ssukx9dkayf4.spec.ts" target="_blank" rel="noopener noreferrer">repro.spec.ts</a>
+            </div>
+          </article>
+
+          <article class="case-card">
+            <div class="case-meta">REACT · 3 ROLES · 149 ACTIONS · 2 FLAKES FILTERED</div>
+            <h3>Grafana OSS <code>v13.0.2</code></h3>
+            <p class="case-summary">
+              With expected K8s-style <code>userstorage</code> probes filtered in config, CleanRepro caught uncaught empty-state exceptions in Logs Drilldown &amp; Alerting plus HTTP <code>404</code> on first-party sidebar routes.
+            </p>
+            <pre class="case-snippet"><code>JS exception: Invalid datasource! (/a/grafana-lokiexplore-app/explore)
+Console error: failed to create DAG from queries (/alerting/new/alerting)
+404 GET /bookmarks · 404 GET /dashboard/recently-deleted</code></pre>
+            <div class="case-stats">
+              <span>Verified: <strong>4 bugs (0 FP)</strong></span>
+              <span>Filtered flakes: <strong>2</strong></span>
+            </div>
+            <div class="case-links">
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/grafana-13.0.2/README.md" target="_blank" rel="noopener noreferrer">Case study</a>
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/grafana-13.0.2/loki-drilldown-exception.png" target="_blank" rel="noopener noreferrer">Screenshot</a>
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/grafana-13.0.2/pr-comment.md" target="_blank" rel="noopener noreferrer">PR comment</a>
+              <a href="https://github.com/danvith/cleanrepro/blob/main/examples/case-studies/grafana-13.0.2/02-js-error-a-grafana-lokiexplore-app-explore.spec.ts" target="_blank" rel="noopener noreferrer">repro.spec.ts</a>
+            </div>
+          </article>
+        </div>
+
+        <p class="case-footnote">
+          <strong>Honest scope note:</strong> mature OSS codebases already run extensive happy-path tests, so none of these 3 sweeps found a catastrophic 500 crash — they caught real RBAC UX gaps, broken CE API parameters, uncaught empty-state JS exceptions, and HTTP 404 SPA route status codes. Starter configs for Directus, NocoDB, Grafana, Plane, Cal.com, and Langfuse live in <a href="https://github.com/danvith/cleanrepro/tree/main/examples/oss-targets" target="_blank" rel="noopener noreferrer"><code>examples/oss-targets/</code></a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- OPERATIONAL BOUNDARIES & WORKFLOW (WARM-WHITE CHAPTER) -->
+    <section id="workflow" class="chapter chapter-light">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="mono-kicker">SYSTEM BOUNDARIES · APPROVALS · RECOVERY</p>
+          <h2>What CleanRepro controls — and where it stops.</h2>
+          <p class="section-sub">
+            Built for engineering teams that want deterministic signal without black-box automation touching production.
+          </p>
+        </div>
+
+        <div class="boundary-list">
+          <details class="boundary-row" open>
+            <summary>
+              <span class="b-index">01</span>
+              <span class="b-title">Multi-role UI &amp; form exploration</span>
+              <span class="b-meta">Read + write inside ephemeral preview only</span>
+            </summary>
+            <div class="b-body">
+              <div><strong>Scope:</strong> Visits reachable internal links per role (deduplicated to 2 instances per URL template), clicks visible controls, and submits open dialogs empty and filled.</div>
+              <div><strong>Guardrails:</strong> Logout actions are skipped via <code>neverPattern</code>; destructive buttons (<code>delete</code>, <code>archive</code>, <code>reset</code>) are deferred to the end of each screen; external origins are never followed.</div>
+              <div><strong>Limitation:</strong> Does not replace handwritten tests for drag-and-drop or multi-step cross-role business workflows.</div>
+            </div>
+          </details>
+
+          <details class="boundary-row">
+            <summary>
+              <span class="b-index">02</span>
+              <span class="b-title">Clean-state verification &amp; flake recovery</span>
+              <span class="b-meta">2-phase replay with optional DB/container reset</span>
+            </summary>
+            <div class="b-body">
+              <div><strong>Verification:</strong> Unique signatures (normalized via <code>apiTemplate</code> so <code>/items/42</code> and <code>/items/99</code> collapse to one root cause) are replayed in a brand-new browser context.</div>
+              <div><strong>Recovery:</strong> Configure <code>resetCommand</code> or run <code>--no-verify</code> → reset your container/DB → <code>--verify &lt;dir&gt;</code>. Any failure that does not reproduce cleanly is moved to <em>Filtered Out</em> and does not fail CI.</div>
+              <div><strong>Time budget:</strong> Remaining time slices across waves so late roles are never starved; verification is capped cleanly if a stand hangs.</div>
+            </div>
+          </details>
+
+          <details class="boundary-row">
+            <summary>
+              <span class="b-index">03</span>
+              <span class="b-title">Human approval &amp; CI merge control</span>
+              <span class="b-meta">Posts 1 PR comment · never pushes code or merges</span>
+            </summary>
+            <div class="b-body">
+              <div><strong>Output:</strong> Upserts a single deduplicated PR comment (by hidden HTML marker), uploads screenshots + <code>repro/*.spec.ts</code> artifacts, and exits with code <code>1</code> only according to your <code>--fail-on</code> policy (<code>any</code> | <code>high</code> | <code>none</code>).</div>
+              <div><strong>Ownership:</strong> Developers decide whether to fix, update the role spec, or commit the generated <code>repro.spec.ts</code> into their permanent suite.</div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -281,88 +414,6 @@ jobs:
       </div>
     </section>
 
-    <!-- OPERATIONAL BOUNDARIES & WORKFLOW (WARM-WHITE CHAPTER) -->
-    <section id="workflow" class="chapter chapter-light">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="mono-kicker">SYSTEM BOUNDARIES · APPROVALS · RECOVERY</p>
-          <h2>What CleanRepro controls — and where it stops.</h2>
-          <p class="section-sub">
-            Built for engineering teams that want deterministic signal without black-box automation touching production.
-          </p>
-        </div>
-
-        <div class="boundary-list">
-          <details class="boundary-row" open>
-            <summary>
-              <span class="b-index">01</span>
-              <span class="b-title">Multi-role UI &amp; form exploration</span>
-              <span class="b-meta">Read + write inside ephemeral preview only</span>
-            </summary>
-            <div class="b-body">
-              <div><strong>Scope:</strong> Visits reachable internal links per role (deduplicated to 2 instances per URL template), clicks visible controls, and submits open dialogs empty and filled.</div>
-              <div><strong>Guardrails:</strong> Logout actions are skipped via <code>neverPattern</code>; destructive buttons (<code>delete</code>, <code>archive</code>, <code>reset</code>) are deferred to the end of each screen; external origins are never followed.</div>
-              <div><strong>Limitation:</strong> Does not replace handwritten tests for drag-and-drop or multi-step cross-role business workflows.</div>
-            </div>
-          </details>
-
-          <details class="boundary-row">
-            <summary>
-              <span class="b-index">02</span>
-              <span class="b-title">Clean-state verification &amp; flake recovery</span>
-              <span class="b-meta">2-phase replay with optional DB/container reset</span>
-            </summary>
-            <div class="b-body">
-              <div><strong>Verification:</strong> Unique signatures (normalized via <code>apiTemplate</code> so <code>/items/42</code> and <code>/items/99</code> collapse to one root cause) are replayed in a brand-new browser context.</div>
-              <div><strong>Recovery:</strong> Configure <code>resetCommand</code> or run <code>--no-verify</code> → reset your container/DB → <code>--verify &lt;dir&gt;</code>. Any failure that does not reproduce cleanly is moved to <em>Filtered Out</em> and does not fail CI.</div>
-              <div><strong>Time budget:</strong> Remaining time slices across waves so late roles are never starved; verification is capped cleanly if a stand hangs.</div>
-            </div>
-          </details>
-
-          <details class="boundary-row">
-            <summary>
-              <span class="b-index">03</span>
-              <span class="b-title">Human approval &amp; CI merge control</span>
-              <span class="b-meta">Posts 1 PR comment · never pushes code or merges</span>
-            </summary>
-            <div class="b-body">
-              <div><strong>Output:</strong> Upserts a single deduplicated PR comment (by hidden HTML marker), uploads screenshots + <code>repro/*.spec.ts</code> artifacts, and exits with code <code>1</code> only according to your <code>--fail-on</code> policy (<code>any</code> | <code>high</code> | <code>none</code>).</div>
-              <div><strong>Ownership:</strong> Developers decide whether to fix, update the role spec, or commit the generated <code>repro.spec.ts</code> into their permanent suite.</div>
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECURITY (DARK CHAPTER) -->
-    <section id="security" class="chapter chapter-dark">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="mono-kicker">SECURITY &amp; DATA HANDLING</p>
-          <h2>No third-party AI APIs. No production credentials.</h2>
-        </div>
-
-        <div class="security-grid">
-          <div class="sec-item">
-            <h3>Zero data leaves your runner</h3>
-            <p>Because CleanRepro makes zero LLM calls, your DOM, staging database contents, and API responses are never sent to external model providers.</p>
-          </div>
-          <div class="sec-item">
-            <h3>Auditable in 10 minutes</h3>
-            <p>MIT-licensed JavaScript with only Playwright as a runtime dependency. Inspect every line in <code>src/crawler.mjs</code> before adding it to CI.</p>
-          </div>
-          <div class="sec-item">
-            <h3>Ephemeral stands only</h3>
-            <p>Designed strictly for PR previews and disposable Docker stands with test seed accounts and outbound mail/webhooks disabled.</p>
-          </div>
-          <div class="sec-item">
-            <h3>Minimal GitHub permissions</h3>
-            <p>Only needs <code>pull-requests: write</code> if you enable PR commenting. Never writes to branches, tags, or repository settings.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- PRICING (WARM-WHITE CHAPTER) -->
     <section id="pricing" class="chapter chapter-light">
       <div class="wrap">
@@ -426,6 +477,63 @@ jobs:
       </div>
     </section>
 
+    <!-- SECURITY (DARK CHAPTER) -->
+    <section id="security" class="chapter chapter-dark">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="mono-kicker">SECURITY &amp; DATA HANDLING</p>
+          <h2>No third-party AI APIs. No production credentials.</h2>
+        </div>
+
+        <div class="security-grid">
+          <div class="sec-item">
+            <h3>Zero data leaves your runner</h3>
+            <p>Because CleanRepro makes zero LLM calls, your DOM, staging database contents, and API responses are never sent to external model providers.</p>
+          </div>
+          <div class="sec-item">
+            <h3>Auditable in 10 minutes</h3>
+            <p>MIT-licensed JavaScript with only Playwright as a runtime dependency. Inspect every line in <code>src/crawler.mjs</code> before adding it to CI.</p>
+          </div>
+          <div class="sec-item">
+            <h3>Ephemeral stands only</h3>
+            <p>Designed strictly for PR previews and disposable Docker stands with test seed accounts and outbound mail/webhooks disabled.</p>
+          </div>
+          <div class="sec-item">
+            <h3>Minimal GitHub permissions</h3>
+            <p>Only needs <code>pull-requests: write</code> if you enable PR commenting. Never writes to branches, tags, or repository settings.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ (WARM-WHITE CHAPTER) -->
+    <section class="chapter chapter-light faq-band">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="mono-kicker">FAQ</p>
+          <h2>Common engineering &amp; procurement questions.</h2>
+        </div>
+        <div class="boundary-list">
+          <details class="boundary-row">
+            <summary><span class="b-title">Why zero-LLM instead of an AI browser agent?</span></summary>
+            <div class="b-body">LLM browser agents cost dollars per PR, take minutes per screen, and invent different paths each run. CleanRepro uses deterministic DOM traversal + objective HTTP/JS/layout assertions + clean-session replay, finishing in seconds with zero token cost and zero hallucinations.</div>
+          </details>
+          <details class="boundary-row">
+            <summary><span class="b-title">What happens when CleanRepro clicks a delete button?</span></summary>
+            <div class="b-body">CleanRepro is built strictly for ephemeral PR previews or disposable Docker stands. Destructive actions are sorted last per screen, logout controls are skipped, and clean-state verification replays bugs after your <code>resetCommand</code> restores fresh seed data.</div>
+          </details>
+          <details class="boundary-row">
+            <summary><span class="b-title">Can we keep the generated Playwright tests permanently?</span></summary>
+            <div class="b-body">Yes. Every <code>repro/*.spec.ts</code> file is standard TypeScript using <code>@playwright/test</code> with no proprietary runtime lock-in. You can commit it directly into your repository as a permanent regression test.</div>
+          </details>
+          <details class="boundary-row">
+            <summary><span class="b-title">How does licensing work for Cloud / Enterprise?</span></summary>
+            <div class="b-body">The open-source CLI and GitHub Action remain MIT-licensed forever. Paid tiers (Setup Sprint, CleanRepro Cloud cross-PR deduplication, and self-hosted VPC Enterprise) are billed via Polar.sh (Merchant of Record handling US sales tax and global VAT) or direct invoice.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <!-- QUALIFIED HANDOFF FORM (DARK CHAPTER) -->
     <section id="request" class="chapter chapter-dark">
       <div class="wrap request-grid">
@@ -481,33 +589,6 @@ jobs:
       </div>
     </section>
 
-    <!-- FAQ (WARM-WHITE CHAPTER) -->
-    <section class="chapter chapter-light faq-band">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="mono-kicker">FAQ</p>
-          <h2>Common engineering &amp; procurement questions.</h2>
-        </div>
-        <div class="boundary-list">
-          <details class="boundary-row">
-            <summary><span class="b-title">Why zero-LLM instead of an AI browser agent?</span></summary>
-            <div class="b-body">LLM browser agents cost dollars per PR, take minutes per screen, and invent different paths each run. CleanRepro uses deterministic DOM traversal + objective HTTP/JS/layout assertions + clean-session replay, finishing in seconds with zero token cost and zero hallucinations.</div>
-          </details>
-          <details class="boundary-row">
-            <summary><span class="b-title">What happens when CleanRepro clicks a delete button?</span></summary>
-            <div class="b-body">CleanRepro is built strictly for ephemeral PR previews or disposable Docker stands. Destructive actions are sorted last per screen, logout controls are skipped, and clean-state verification replays bugs after your <code>resetCommand</code> restores fresh seed data.</div>
-          </details>
-          <details class="boundary-row">
-            <summary><span class="b-title">Can we keep the generated Playwright tests permanently?</span></summary>
-            <div class="b-body">Yes. Every <code>repro/*.spec.ts</code> file is standard TypeScript using <code>@playwright/test</code> with no proprietary runtime lock-in. You can commit it directly into your repository as a permanent regression test.</div>
-          </details>
-          <details class="boundary-row">
-            <summary><span class="b-title">How does licensing work for Cloud / Enterprise?</span></summary>
-            <div class="b-body">The open-source CLI and GitHub Action remain MIT-licensed forever. Paid tiers (Setup Sprint, CleanRepro Cloud cross-PR deduplication, and self-hosted VPC Enterprise) are billed via Polar.sh (Merchant of Record handling US sales tax and global VAT) or direct invoice.</div>
-          </details>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">
@@ -515,6 +596,7 @@ jobs:
       <span>© 2026 CleanRepro · MIT License</span>
       <div class="footer-links">
         <a href="https://github.com/danvith/cleanrepro" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/danvith/cleanrepro/tree/main/examples/case-studies" target="_blank" rel="noopener noreferrer">OSS Case Studies</a>
         <a href="https://github.com/danvith/cleanrepro/releases/tag/v0.1.1" target="_blank" rel="noopener noreferrer">Releases (v0.1.1)</a>
         <a href="https://github.com/danvith/cleanrepro/blob/main/examples/sample-output/pr-comment.md" target="_blank" rel="noopener noreferrer">Sample Report</a>
       </div>

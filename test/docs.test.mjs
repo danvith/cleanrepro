@@ -6,7 +6,12 @@ import { join, extname, resolve } from 'node:path';
 import { loadPlaywright } from '../src/playwright-loader.mjs';
 
 const DOCS_DIR = resolve(new URL('../docs', import.meta.url).pathname);
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8' };
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.png': 'image/png',
+};
 
 test('Landing page renders cleanly at desktop and mobile with working tabs and form', async () => {
   const srv = http.createServer((req, res) => {
@@ -42,6 +47,11 @@ test('Landing page renders cleanly at desktop and mobile with working tabs and f
       await page.goto(url, { waitUntil: 'networkidle' });
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       assert.equal(overflow, false, `Horizontal overflow detected at ${vp.name} (${vp.width}px)`);
+
+      const brokenImgs = await page.evaluate(() =>
+        [...document.querySelectorAll('img')].filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.src)
+      );
+      assert.deepEqual(brokenImgs, [], `Broken images detected at ${vp.name}: ${brokenImgs.join(', ')}`);
 
       if (process.env.CLEANREPRO_DOCS_SHOTS) {
         await page.screenshot({ path: `/tmp/cleanrepro-${vp.name}-top.png` });
