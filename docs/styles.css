@@ -557,6 +557,8 @@ a { color: inherit; }
   margin-bottom: 20px;
 }
 .tier-price span { font-size: 0.9rem; font-weight: 400; color: var(--muted-light); }
+.price-old { color: #94a3b8; margin-left: 4px; }
+.tier-note { margin: -12px 0 18px; font-size: 0.82rem; color: var(--muted-light); }
 .tier-list {
   margin: 0 0 26px;
   padding: 0 0 0 18px;
